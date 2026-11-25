@@ -2262,7 +2262,7 @@ body.admin-mode .announce,body.admin-mode header.site,body.admin-mode main.view,
 .admin-status.warn{background:#fdf6e0;border:1px solid var(--gold2);color:var(--ink)}
 .admin-warn{background:#fdf6e0;border:1px solid var(--gold2);color:var(--ink);border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;margin:0}
 /* dashboard counts */
-.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .astat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 8px 14px;text-align:center;box-shadow:0 6px 18px rgba(23,19,10,.05)}
 .astat-n{display:block;font-family:"Playfair Display",Georgia,serif;font-size:31px;font-weight:700;line-height:1.1;color:var(--ink)}
 .astat-l{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--ink2);margin-top:5px}
@@ -3814,6 +3814,7 @@ button.astat{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance
       <div class="admin-stats" aria-label="Product counts">
         <button type="button" class="astat" data-stat-filter="all" onclick="adminSetFilter('all')" aria-pressed="true"><span class="astat-n" id="stat-total">0</span><span class="astat-l">Total products</span></button>
         <button type="button" class="astat" data-stat-filter="in" onclick="adminSetFilter('in')" aria-pressed="false"><span class="astat-n" id="stat-in">0</span><span class="astat-l">In Stock</span></button>
+        <button type="button" class="astat" data-stat-filter="low" onclick="adminSetFilter('low')" aria-pressed="false"><span class="astat-n" id="stat-low">0</span><span class="astat-l">Low Stock</span></button>
         <button type="button" class="astat" data-stat-filter="out" onclick="adminSetFilter('out')" aria-pressed="false"><span class="astat-n" id="stat-out">0</span><span class="astat-l">Out of Stock</span></button>
       </div>
 
@@ -3907,6 +3908,7 @@ button.astat{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance
         <button type="button" class="apill on" data-filter="all">All</button>
         <button type="button" class="apill" data-filter="in">In Stock</button>
         <button type="button" class="apill" data-filter="out">Out of Stock</button>
+        <button type="button" class="apill" data-filter="low">Low Stock</button>
         <button type="button" class="apill" data-filter="best">Best Sellers</button>
         <button type="button" class="apill" data-filter="men">Men's</button>
         <button type="button" class="apill" data-filter="women">Women's</button>
@@ -6530,11 +6532,15 @@ async function adminCatDelete(key){
     adminCatMsg(adminCatErrText(err), false);
   }
 }
+// Low stock — ONE definition used by the card label, the Low Stock
+// filter and the Low Stock stat, so all three always agree: a tracked
+// product with 5 or fewer bottles left (but more than 0).
+function adminIsLow(p){ return p.qty!==null && p.qty!==undefined && Math.floor(Number(p.qty))>0 && Math.floor(Number(p.qty))<=5; }
 function updateAdminStats(){
-  const t=document.getElementById('stat-total'), i=document.getElementById('stat-in'), o=document.getElementById('stat-out');
-  if(!t||!i||!o) return;
-  let inn=0; adminProducts.forEach(p=>{ if(p.stock) inn++; });
-  t.textContent=adminProducts.length; i.textContent=inn; o.textContent=adminProducts.length-inn;
+  const t=document.getElementById('stat-total'), i=document.getElementById('stat-in'), o=document.getElementById('stat-out'), l=document.getElementById('stat-low');
+  if(!t||!i||!o||!l) return;
+  let inn=0, low=0; adminProducts.forEach(p=>{ if(p.stock) inn++; if(adminIsLow(p)) low++; });
+  t.textContent=adminProducts.length; i.textContent=inn; o.textContent=adminProducts.length-inn; l.textContent=low;
   const stats=document.querySelectorAll('.astat[data-stat-filter]');
   stats.forEach(function(st){ const on=st.getAttribute('data-stat-filter')===adminFilter; st.classList.toggle('on', on); st.setAttribute('aria-pressed', on?'true':'false'); });
 }
@@ -6552,8 +6558,9 @@ function adminVisibleList(){
     if(q && String(p.name||'').toLowerCase().indexOf(q)===-1) return false;
     if(adminFilter==='in' && !p.stock) return false;
     if(adminFilter==='out' && p.stock) return false;
+    if(adminFilter==='low' && !adminIsLow(p)) return false;
     if(adminFilter==='best' && !p.bestSeller) return false;
-    if(adminFilter!=='all' && adminFilter!=='in' && adminFilter!=='out' && adminFilter!=='best' && !mmInCat(p, adminFilter)) return false;
+    if(adminFilter!=='all' && adminFilter!=='in' && adminFilter!=='out' && adminFilter!=='low' && adminFilter!=='best' && !mmInCat(p, adminFilter)) return false;
     return true;
   });
   const sorted=list.slice();
@@ -6624,7 +6631,7 @@ function renderAdminList(){
     const qtyVal=(p.qty===null||p.qty===undefined)?null:Math.floor(Number(p.qty));
     const qtyState=(qtyVal===null)?'<span class="aqty-state aqty-untracked">Not tracked</span>'
       :(qtyVal===0)?'<span class="aqty-state aqty-out">Out of stock</span>'
-      :(qtyVal<=5)?'<span class="aqty-state aqty-low">Low stock</span>'
+      :adminIsLow(p)?'<span class="aqty-state aqty-low">Low stock</span>'
       :'<span class="aqty-state aqty-ok">In stock</span>';
     const qtyRow='<div class="aqty-row"><span class="aqty-label">Qty</span>'
       +'<button type="button" class="aqty-btn" aria-label="One less in stock" onclick="adminQtyAdjust('+p.id+', -1, this)">−</button>'
