@@ -5689,12 +5689,24 @@ let adminAddBest=false;
 let adminAddPhotos={main:'',second:'',mood:''};
 const ADMIN_ERR='Could not save — check your connection and try again';
 const ADMIN_LOAD_ERR='Could not load the product list — check your connection and try again.';
+/* Admin fetches have a 15s timeout: on a stalled phone connection a plain
+   fetch hangs forever (blank product list, Orders stuck on "Loading...").
+   With the timeout it fails fast and the existing error UI + retry shows. */
+const ADMIN_TIMEOUT_MS=15000;
+function adminFetch(url, opts){
+  opts=opts||{};
+  if(!('AbortController' in window)) return fetch(url, opts);
+  const ctrl=new AbortController();
+  const timer=setTimeout(function(){ try{ctrl.abort();}catch(e){} }, ADMIN_TIMEOUT_MS);
+  const p=fetch(url, Object.assign({}, opts, {signal:ctrl.signal}));
+  return p.then(function(res){ clearTimeout(timer); return res; }, function(err){ clearTimeout(timer); throw err; });
+}
 const ADMIN_NOTE_CHIPS=['Oud','Rose','Musk','Amber','Vanilla','Saffron','Bergamot','Sandalwood','Jasmine','Citrus'];
 function adminEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function adminStoreGet(){ try{ return sessionStorage.getItem('mm_admin_pw')||''; }catch(e){ return ''; } }
 function adminStoreSet(v){ try{ if(v) sessionStorage.setItem('mm_admin_pw', v); else sessionStorage.removeItem('mm_admin_pw'); }catch(e){} }
 async function adminPost(payload){
-  const res=await fetch('/api/admin', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  const res=await adminFetch('/api/admin', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
   let data=null; try{ data=await res.json(); }catch(e){}
   if(!res.ok || (data && data.ok===false)){ const err=new Error('admin request failed'); err.status=res.status; err.data=data; throw err; }
   return data;
@@ -5968,7 +5980,7 @@ async function loadAdminProducts(){
       if(data && Array.isArray(data.products)) list=data.products;
     }catch(e){ /* fall through to the public catalog, without quantities */ }
     if(!list){
-      const res=await fetch('/api/products?t='+Date.now());
+      const res=await adminFetch('/api/products?t='+Date.now());
       if(!res.ok) throw new Error('bad response');
       const data=await res.json();
       list=Array.isArray(data)?data:(data&&Array.isArray(data.products)?data.products:null);
@@ -5996,7 +6008,7 @@ async function loadAdminProducts(){
     loadAdminOrders();
   }catch(e){
     showAdminStatus(ADMIN_ERR, false);
-    if(!adminProducts.length && listEl){ listEl.innerHTML='<div class="admin-empty">'+ADMIN_LOAD_ERR+'</div>'; }
+    if(!adminProducts.length && listEl){ listEl.innerHTML='<div class="admin-empty">'+ADMIN_LOAD_ERR+'<br/><button type="button" class="btn gold acat-btn" style="margin-top:10px" onclick="loadAdminProducts()">Try again</button></div>'; }
   }
 }
 /* ---------- admin categories manager ---------- */
@@ -6125,7 +6137,7 @@ async function adminOrdersRequest(payload){
 async function loadAdminOrders(){
   var box=document.getElementById('admin-ord-list');
   try{
-    var res=await fetch('/api/orders?t='+Date.now(), {headers:{'x-admin-password':adminPw}});
+    var res=await adminFetch('/api/orders?t='+Date.now(), {headers:{'x-admin-password':adminPw}});
     var data=null; try{ data=await res.json(); }catch(e){}
     if(!res.ok || (data && data.ok===false)) throw new Error('bad response');
     var list=Array.isArray(data)?data:(data&&Array.isArray(data.orders)?data.orders:null);
