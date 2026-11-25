@@ -1,0 +1,63 @@
+{
+  "rewrites": [
+    {
+      "destination": "/index.html",
+      "source": "/admin"
+    },
+    {
+      "destination": "/index.html",
+      "source": "/admin/"
+    },
+    {
+      "source": "/product/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/track",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/track/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/track/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/track/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mardan",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mardan/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/guides/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/guides/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/thumbs/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

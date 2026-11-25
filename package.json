@@ -1,0 +1,9 @@
+{
+  "name": "mm-perfumes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MM Perfumes storefront + serverless API (Vercel Blob catalog, reviews, brand video)",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
