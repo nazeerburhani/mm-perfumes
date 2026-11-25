@@ -6007,7 +6007,7 @@ async function loadAdminProducts(){
     loadAdminReviews();
     loadAdminOrders();
   }catch(e){
-    showAdminStatus(ADMIN_ERR, false);
+    showAdminStatus(ADMIN_LOAD_ERR, false);
     if(!adminProducts.length && listEl){ listEl.innerHTML='<div class="admin-empty">'+ADMIN_LOAD_ERR+'<br/><button type="button" class="btn gold acat-btn" style="margin-top:10px" onclick="loadAdminProducts()">Try again</button></div>'; }
   }
 }
@@ -6615,6 +6615,23 @@ function renderAdminList(){
     const off=p.disc>0?('<span class="aoff">SAVE '+p.disc+'%</span>'):'';
     const checked=adminSelected[p.id]?' checked':'';
     const bestBadge=p.bestSeller?'<span class="abest">BEST</span>':'';
+    // Stock quantity — ADMIN ONLY, never shown to customers. The number
+    // is the real stock: online orders take bottles off it automatically,
+    // and − / + take one off / add one back (e.g. an offline sale).
+    // Empty means not tracked yet — set a number to start tracking.
+    // (Defined BEFORE `body` uses it — a const used before its definition
+    // throws and blanks the whole product list.)
+    const qtyVal=(p.qty===null||p.qty===undefined)?null:Math.floor(Number(p.qty));
+    const qtyState=(qtyVal===null)?'<span class="aqty-state aqty-untracked">Not tracked</span>'
+      :(qtyVal===0)?'<span class="aqty-state aqty-out">Out of stock</span>'
+      :(qtyVal<=5)?'<span class="aqty-state aqty-low">Low stock</span>'
+      :'<span class="aqty-state aqty-ok">In stock</span>';
+    const qtyRow='<div class="aqty-row"><span class="aqty-label">Qty</span>'
+      +'<button type="button" class="aqty-btn" aria-label="One less in stock" onclick="adminQtyAdjust('+p.id+', -1, this)">−</button>'
+      +'<input type="number" class="aqty-input" min="0" max="9999" step="1" inputmode="numeric" value="'+(qtyVal===null?'':qtyVal)+'" placeholder="—" aria-label="Stock quantity for Impression of '+adminEsc(p.name)+'" />'
+      +'<button type="button" class="aqty-btn" aria-label="One more in stock" onclick="adminQtyAdjust('+p.id+', 1, this)">+</button>'
+      +'<button type="button" class="btn aqty-set" onclick="adminQtySet('+p.id+', this)">Set</button>'
+      +qtyState+'</div>';
     let body='';
     if(adminDeleteId===p.id){
       body='<div class="adel-confirm">'
@@ -6634,21 +6651,6 @@ function renderAdminList(){
     const editHtml=(adminOpenEditId===p.id && adminDeleteId!==p.id)?adminEditFormHtml(p):'';
     const cardCls='arow'+((editHtml||adminDeleteId===p.id)?' arow-wide':'');
     const soldTag=p.stock?'':'<span class="asold">Out of stock</span>';
-    // Stock quantity — ADMIN ONLY, never shown to customers. The number
-    // is the real stock: online orders take bottles off it automatically,
-    // and − / + take one off / add one back (e.g. an offline sale).
-    // Empty means not tracked yet — set a number to start tracking.
-    const qtyVal=(p.qty===null||p.qty===undefined)?null:Math.floor(Number(p.qty));
-    const qtyState=(qtyVal===null)?'<span class="aqty-state aqty-untracked">Not tracked</span>'
-      :(qtyVal===0)?'<span class="aqty-state aqty-out">Out of stock</span>'
-      :(qtyVal<=5)?'<span class="aqty-state aqty-low">Low stock</span>'
-      :'<span class="aqty-state aqty-ok">In stock</span>';
-    const qtyRow='<div class="aqty-row"><span class="aqty-label">Qty</span>'
-      +'<button type="button" class="aqty-btn" aria-label="One less in stock" onclick="adminQtyAdjust('+p.id+', -1, this)">−</button>'
-      +'<input type="number" class="aqty-input" min="0" max="9999" step="1" inputmode="numeric" value="'+(qtyVal===null?'':qtyVal)+'" placeholder="—" aria-label="Stock quantity for Impression of '+adminEsc(p.name)+'" />'
-      +'<button type="button" class="aqty-btn" aria-label="One more in stock" onclick="adminQtyAdjust('+p.id+', 1, this)">+</button>'
-      +'<button type="button" class="btn aqty-set" onclick="adminQtySet('+p.id+', this)">Set</button>'
-      +qtyState+'</div>';
     return '<div class="'+cardCls+'" data-id="'+p.id+'">'
       +'<label class="acheck" aria-label="Select Impression of '+adminEsc(p.name)+'"><input type="checkbox" class="admin-check"'+checked+' onchange="adminSelect('+p.id+', this.checked)" /></label>'
       +'<img class="athumb" src="'+adminEsc(adminImgSrc(thumbOf(p.img)))+'" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=0" />'
