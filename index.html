@@ -2493,7 +2493,7 @@ button.astat{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance
 /* admin list as compact cards (2 across on phones, 4 on wider screens) */
 #admin-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
 #admin-list .admin-empty{grid-column:1/-1}
-#admin-list .arow{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;position:relative}
+#admin-list .arow{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;position:relative;min-width:0}
 #admin-list .arow .athumb{width:100%;height:110px;aspect-ratio:auto;border-radius:0;object-fit:cover}
 #admin-list .arow .acheck{position:absolute;top:6px;left:6px;z-index:2;min-width:0;min-height:0;margin:0;background:rgba(255,255,255,.92);border-radius:8px;padding:3px}
 #admin-list .arow .acheck input{width:16px;height:16px}
@@ -2509,15 +2509,15 @@ button.astat{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance
 #admin-list .arow .aoff{font-size:8px;padding:2px 4px}
 #admin-list .arow .aupdated{font-size:10px;margin-top:1px}
 #admin-list .arow .arow-actions{flex-direction:column;align-items:stretch;gap:6px;padding:6px 10px 10px;flex:none;border-top:0;margin-top:0}
-#admin-list .arow .acard-swrow{display:flex;gap:4px}
-#admin-list .arow .acard-swrow .stock-switch{flex:1 1 0;flex-direction:row;gap:3px;align-items:center;justify-content:center;width:auto;min-height:24px;padding:2px 3px 2px 2px;font-size:9px}
+#admin-list .arow .acard-swrow{display:flex;gap:4px;flex-wrap:wrap}
+#admin-list .arow .acard-swrow .stock-switch{flex:1 1 0;min-width:0;flex-direction:row;gap:3px;align-items:center;justify-content:center;width:auto;min-height:24px;padding:2px 3px 2px 2px;font-size:9px}
 /* Stock quantity row — ADMIN ONLY. Never rendered on the shop, only on
    the admin product cards. Compact so it fits the card on a phone. */
-#admin-list .aqty-row{display:flex;align-items:center;gap:5px;padding:2px 0}
+#admin-list .aqty-row{display:flex;align-items:center;gap:5px;padding:2px 0;flex-wrap:wrap}
 #admin-list .aqty-label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
-#admin-list .aqty-btn{flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:800;line-height:1;cursor:pointer}
-#admin-list .aqty-input{width:58px;height:26px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;text-align:center;padding:0 4px}
-#admin-list .aqty-set{flex:none;min-height:26px;padding:2px 10px;font-size:11px}
+#admin-list .aqty-btn{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:800;line-height:1;cursor:pointer}
+#admin-list .aqty-input{width:48px;min-width:0;height:24px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;text-align:center;padding:0 4px}
+#admin-list .aqty-set{flex:none;min-height:24px;padding:2px 8px;font-size:10px}
 #admin-list .aqty-state{font-size:10px;font-weight:700;white-space:nowrap}
 #admin-list .aqty-state.aqty-ok{color:#1d7a3a}
 #admin-list .aqty-state.aqty-low{color:#9a6b00}
@@ -2528,7 +2528,7 @@ button.astat{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance
 #admin-list .arow .acard-swrow .stock-switch.on .sw-knob{left:14px}
 #admin-list .arow .acard-swrow .stock-switch .sw-label{text-align:center;white-space:nowrap}
 #admin-list .arow .arow-btns{display:flex;gap:4px}
-#admin-list .arow .admin-editbtn,#admin-list .arow .admin-delbtn{flex:1;min-height:26px;padding:3px 6px;font-size:10px}
+#admin-list .arow .admin-editbtn,#admin-list .arow .admin-delbtn{flex:1;min-width:0;min-height:26px;padding:3px 6px;font-size:10px}
 #admin-list .arow .aeditform{flex:none}
 #admin-list .arow .adel-confirm{flex:none}
 #admin-list .arow.arow-wide{grid-column:1/-1}
