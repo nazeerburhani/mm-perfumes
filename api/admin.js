@@ -22,7 +22,7 @@
 //             -5 for five sold offline, +50 for a new delivery); the
 //             result is clamped at 0 and stock becomes quantity > 0
 //   update { id, name?, price?, reg?, best?, bestSeller?, cat?, cats?,
-//            photo?, photoField? }
+//            photo?, photoField?, photoUrl? }
 //          or { id, fields: { ...same keys... } } (old live-UI shape; the
 //          `fields` wrapper wins on any key it sets).
 //          -> edit name and/or prices. The discount % is ALWAYS recomputed
@@ -38,6 +38,14 @@
 //             `photo` (base64 image, data URI or raw base64) + `photoField`
 //             ('img' | 'staged2' | 'mood') replaces that photo slot: the image
 //             is uploaded to Blob and the field set to the public URL.
+//             `photoUrl` + `photoField` re-points that photo slot to a
+//             site-hosted file WITHOUT uploading anything to Blob (Blob
+//             offload, 7 Dec 2026): only an `assets/...` image path or an
+//             https://mmperfumes.store (or www) URL is accepted, so a caller
+//             can never point a product image at an arbitrary host. The
+//             replaced Blob-hosted photo is deleted best-effort, exactly
+//             as the `photo` path does. Send either `photo` or `photoUrl`,
+//             never both.
 //             `cats` (an array of category keys) moves the product to those
 //             categories: every entry is validated against the LIVE
 //             categories list (400 'unknown category' otherwise), deduped
@@ -734,7 +742,7 @@ module.exports = async (req, res) => {
       // the current live UI sends a nested `fields:` wrapper. Merge them,
       // with the `fields` wrapper winning on any key it sets.
       const f = {};
-      for (const k of ['name', 'price', 'reg', 'best', 'bestSeller', 'cat', 'cats', 'photo', 'photoField', 'qty']) {
+      for (const k of ['name', 'price', 'reg', 'best', 'bestSeller', 'cat', 'cats', 'photo', 'photoField', 'photoUrl', 'qty']) {
         if (body[k] !== undefined) f[k] = body[k];
       }
       Object.assign(f, body.fields || {});
@@ -813,26 +821,56 @@ module.exports = async (req, res) => {
       }
       const photo = f.photo;
       const photoField = f.photoField;
-      if (photo !== undefined || photoField !== undefined) {
-        if (photo === undefined || photoField === undefined) {
-          return bad(res, 400, 'photo and photoField must be sent together');
+      const photoUrl = f.photoUrl;
+      if (photo !== undefined || photoField !== undefined || photoUrl !== undefined) {
+        if (photoField === undefined) {
+          return bad(res, 400, 'photoField is required with photo or photoUrl');
         }
         if (photoField !== 'img' && photoField !== 'staged2' && photoField !== 'mood') {
           return bad(res, 400, "photoField must be 'img', 'staged2' or 'mood'");
         }
-        let parsed;
-        try {
-          parsed = parsePhoto(photo, 'photo');
-        } catch (e) {
-          return bad(res, 400, e.message);
+        if (photo !== undefined && photoUrl !== undefined) {
+          return bad(res, 400, 'send either photo or photoUrl, not both');
         }
-        const slug = slugOf(p.name, 'product-' + p.id);
-        const photoPath =
-          'photos/' + slug + '-' + p.id + '-' + photoField + '-' + Date.now() + '.' + parsed.ext;
         const oldUrl = p[photoField];
-        const photoUrl = await uploadPhoto(token, photoPath, parsed);
-        p[photoField] = photoUrl;
-        if (photoField === 'mood') p.noMood = false;
+        if (photoUrl !== undefined) {
+          // Direct re-point, no Blob upload (Blob offload): only a
+          // site-hosted assets/ image path or an https mmperfumes.store URL.
+          const u = String(photoUrl).trim();
+          const okLocal =
+            u.indexOf('assets/') === 0 && u.indexOf('..') === -1 && /\.(jpg|jpeg|png|webp)$/i.test(u);
+          let okSite = false;
+          try {
+            const parsed = new URL(u);
+            okSite =
+              parsed.protocol === 'https:' &&
+              (parsed.hostname === 'mmperfumes.store' || parsed.hostname === 'www.mmperfumes.store') &&
+              /\.(jpg|jpeg|png|webp)$/i.test(parsed.pathname);
+          } catch (e) {
+            /* not a URL */
+          }
+          if (!okLocal && !okSite) {
+            return bad(res, 400, 'photoUrl must be an assets/ path or an https://mmperfumes.store URL');
+          }
+          p[photoField] = u;
+          if (photoField === 'mood') p.noMood = false;
+        } else {
+          if (photo === undefined) {
+            return bad(res, 400, 'photo and photoField must be sent together');
+          }
+          let parsed;
+          try {
+            parsed = parsePhoto(photo, 'photo');
+          } catch (e) {
+            return bad(res, 400, e.message);
+          }
+          const slug = slugOf(p.name, 'product-' + p.id);
+          const photoPath =
+            'photos/' + slug + '-' + p.id + '-' + photoField + '-' + Date.now() + '.' + parsed.ext;
+          const uploadedUrl = await uploadPhoto(token, photoPath, parsed);
+          p[photoField] = uploadedUrl;
+          if (photoField === 'mood') p.noMood = false;
+        }
         // best-effort cleanup of the replaced Blob-hosted photo
         if (oldUrl && oldUrl.indexOf('blob.vercel-storage.com') > -1) {
           try {
