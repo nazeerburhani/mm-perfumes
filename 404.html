@@ -2457,6 +2457,8 @@ button.astat{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance
 .up-guide span{background:var(--gold);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:0 0 8px 8px;white-space:nowrap}
 .upslot-sm .up-guide span{font-size:9px;padding:2px 6px}
 .up-actions{display:flex;gap:8px;flex-wrap:wrap}
+.up-urlrow{display:flex;gap:8px;flex-wrap:wrap}
+.up-urlrow .up-url{flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--gold2);border-radius:10px;background:var(--surface2);color:inherit;font-size:13px}
 .up-pick,.up-remove{min-height:52px;padding:12px 18px;font-size:12.5px;flex:1 1 auto}
 /* live shop-card preview */
 .apreview-wrap{position:sticky;top:16px}
@@ -6589,6 +6591,7 @@ function adminPhotoSlotHtml(p, field, label, src){
     +'<span class="up-guide"><span>Photo shape 3:4</span></span>'
     +'</div></div>'
     +'<div class="up-actions"><button type="button" class="btn ghost up-pick">'+(has?'Change':'Add')+'</button></div>'
+    +'<div class="up-urlrow"><input type="text" class="up-url" placeholder="assets/img-… or image URL" aria-label="'+label+' — photo path or URL" /><button type="button" class="btn ghost up-seturl" onclick="adminSetPhotoUrl('+p.id+', \''+field+'\', this)">Set URL</button></div>'
     +'<input type="file" class="up-file" accept="image/jpeg,image/png,image/webp" hidden />'
     +'</div>';
 }
@@ -6876,6 +6879,24 @@ async function adminReplacePhoto(id, field, dataUrl){
   }catch(e){
     showAdminStatus(ADMIN_ERR, false);
   }
+}
+async function adminSetPhotoUrl(id, field, btn){
+  const p=adminProducts.find(x=>x.id===id); if(!p||!btn) return;
+  const slot=btn.closest?btn.closest('.upslot'):null;
+  const input=slot?slot.querySelector('.up-url'):null;
+  const url=input?(input.value||'').trim():'';
+  if(!url){ showAdminStatus('Please type a photo path or URL first.', false); return; }
+  btn.disabled=true;
+  try{
+    await adminPost({password:adminPw, action:'update', id:p.id, photoUrl:url, photoField:field});
+    if(field==='img') p.img=url;
+    else if(field==='staged2') p.staged2=url;
+    else if(field==='mood') p.mood=url;
+    renderAdminList();
+    showAdminStatus('Saved ✓', true);
+  }catch(e){
+    showAdminStatus(ADMIN_ERR, false);
+  }finally{ btn.disabled=false; }
 }
 function adminOpenEdit(id){ adminOpenEditId=(adminOpenEditId===id?null:id); renderAdminList(); }
 function adminCancelEdit(){ adminOpenEditId=null; renderAdminList(); }
