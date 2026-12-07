@@ -920,7 +920,7 @@ body.nudge-on #vidwidget{visibility:hidden;pointer-events:none;transform:transla
 #vidpop{position:fixed;inset:0;z-index:96;background:rgba(5,5,4,.66);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
 #vidpop.open{display:flex}
 #vidpop .vidpop-card{position:relative;width:min(560px,calc(100vw - 32px),calc((100vh - 170px)*0.5625));width:min(560px,calc(100vw - 32px),calc((100dvh - 170px)*0.5625));background:#0d0d0c;border:1px solid rgba(201,162,77,.65);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-#vidpop video{display:block;width:100%;height:auto;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);object-fit:contain;background:#000}
+#vidpop video{display:block;width:100%;height:auto;aspect-ratio:9/16;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);object-fit:contain;background:#000}
 #vidpop .vidpop-title{font-family:'Archivo',sans-serif;font-size:13.5px;font-weight:700;color:#f7efdb;padding:12px 16px;line-height:1.4}
 #vidpop .vidpop-title:empty{display:none}
 #vidpop .vidpop-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,162,77,.65);background:rgba(13,13,12,.72);color:#f7efdb;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center}
@@ -4568,6 +4568,8 @@ function openVidPop(){
   if(window.lockScroll) lockScroll();
   if(w){ w.hidden=true; }
   pop.classList.add('open');
+  /* Play at once when the popup opens (the tap that opened it is a user gesture, so sound is allowed). If the browser still blocks it, the play button stays available. */
+  if(v){ try{ v.muted=false; var pr=v.play(); if(pr && pr.catch){ pr.catch(function(){}); } }catch(e){} }
 }
 function closeVidPop(){
   var pop=document.getElementById('vidpop'); if(!pop) return;
