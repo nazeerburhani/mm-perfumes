@@ -7220,8 +7220,8 @@ async function adminAddProduct(e){
   }
   mmNormalizeBaked();
   renderSiteVideo(); /* show the brand-video widget immediately (instant default above) — do not wait for the API fetches */
-  await Promise.all([mmFetchLiveCatalog(), mmFetchCategories(), mmFetchReviewSummary(), mmFetchSiteConfig()]);
-  renderSiteVideo(); /* re-render with the live /api/site value (override URL, or hide if the admin removed the video) */
+  /* Start the live fetches now (in the background) but do NOT wait: the sections below render at once from the baked catalog, so the page is never blank while the API wakes up (cold start can take ~15s) */
+  var mmLiveDataPromise = Promise.all([mmFetchLiveCatalog(), mmFetchCategories(), mmFetchReviewSummary(), mmFetchSiteConfig()]);
   renderCollections(); renderShopPills();
   // marquee
   const mqEl=document.getElementById('mq'); if(mqEl){ const words='Ethereal ✦ Sensory ✦ Signature ✦ '; mqEl.innerHTML=`<span>${words.repeat(3)}</span><span>${words.repeat(3)}</span>`; }
@@ -7329,6 +7329,11 @@ async function adminAddProduct(e){
     if(remail){ const ei=document.getElementById('rv-email'); if(ei) ei.value=remail; }
     toast('Reviewing: Impression of '+p.name);
   }
+  /* Live data arrived: refresh the video + the dynamic sections with the live catalog (Best Sellers keeps the tab the visitor is on). The catch keeps the page working from the baked catalog if the API is unreachable. */
+  await mmLiveDataPromise.catch(function(){});
+  renderSiteVideo(); /* re-render with the live /api/site value (override URL, or hide if the admin removed the video) */
+  renderCollections(); renderShopPills();
+  setTab(document.getElementById('tab-new') && document.getElementById('tab-new').classList.contains('on') ? 'new' : 'best');
   renderShop(); renderBundle(); updateBag();
   document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ var vp=document.getElementById('vidpop'); if(vp && vp.classList.contains('open')){ closeVidPop(); return; } closeProduct(); closeDrawer(); } });
 })();
