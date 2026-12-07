@@ -1,0 +1,15 @@
+# MM Perfumes — Cloudflare Pages routing.
+# First-match-wins; real static files always take precedence over these rules,
+# so /assets/*, /sitemap.xml, /robots.txt and /_redirects itself are unaffected.
+# Mirrors the Vercel rewrites (vercel.json); the catch-all last also covers the
+# other client routes (/shop, /reviews, ...) so deep links return 200, not 404.
+/admin /index.html 200
+/admin/ /index.html 200
+/product/* /index.html 200
+/track /index.html 200
+/track/ /index.html 200
+/track/* /index.html 200
+/mardan /index.html 200
+/mardan/ /index.html 200
+/guides/* /index.html 200
+/* /index.html 200
