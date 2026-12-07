@@ -4318,7 +4318,7 @@ async function mmFetchSiteConfig(){
     if(timer) clearTimeout(timer);
     if(data && data.ok!==false && data.video && data.video.url){ mmSiteVideo={url:String(data.video.url), title:String(data.video.title||'')}; }
     else { mmSiteVideo=null; }
-  }catch(e){ /* any failure or timeout (incl. 502 Blob failure): no video — widget stays hidden, shop never goes blank */ mmSiteVideo=null; }
+  }catch(e){ /* fetch failed or timed out: keep the instant default (local brand video) so the widget stays visible; only an explicit "no video" answer from the API hides it */ }
 }
 function renderSiteVideo(){
   var w=document.getElementById('vidwidget'); if(!w) return;

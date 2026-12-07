@@ -1,10 +1,4 @@
-/admin /index.html 200
-/admin/ /index.html 200
 /product/* /index.html 200
-/track /index.html 200
-/track/ /index.html 200
 /track/* /index.html 200
-/mardan /index.html 200
-/mardan/ /index.html 200
 /guides/* /index.html 200
 /* /index.html 200
