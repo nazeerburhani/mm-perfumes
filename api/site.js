@@ -91,6 +91,15 @@ function normSiteVideo(video) {
 }
 
 module.exports = async (req, res) => {
+  // CORS (7 Dec 2026): storefront moved to GitHub Pages (mmperfumes.store)
+  // while this API stays on Vercel (api.mmperfumes.store). Allow only the
+  // store's own origins; answer preflights so cross-origin POSTs work.
+  const _corsOrigin = req.headers && req.headers.origin;
+  if (_corsOrigin === 'https://mmperfumes.store' || _corsOrigin === 'https://www.mmperfumes.store') res.setHeader('Access-Control-Allow-Origin', _corsOrigin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-password');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') {
     res.status(405).json({ ok: false, error: 'method not allowed' });

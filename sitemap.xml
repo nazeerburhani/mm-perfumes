@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mmperfumes.store/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -283,6 +283,16 @@
   <url>
     <loc>https://mmperfumes.store/product/impression-of-oud-lavender-by-mm-perfumes/</loc>
     <lastmod>2026-11-24</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mmperfumes.store/product/impression-of-bulgari-aqua-by-mm-perfumes/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mmperfumes.store/product/impression-of-alexandria-by-mm-perfumes/</loc>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
