@@ -1,3 +1,5 @@
+# SPA fallback: every app route serves index.html with HTTP 200 (not 404),
+# so Google can index product and guide pages.
 /product/* /index.html 200
 /track/* /index.html 200
 /guides/* /index.html 200
