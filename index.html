@@ -4306,7 +4306,7 @@ async function mmFetchReviewSummary(){
   return false;
 }
 /* ---------- brand video: site config + floating widget ---------- */
-var mmSiteVideo=null; /* {url:string, title:string} or null — null means "no video": widget stays completely hidden */
+var mmSiteVideo={url:'https://mmperfumes.store/assets/brand-video.mp4', title:''}; /* Instant default: the site-hosted brand video — the widget shows on page load without waiting for /api/site. mmFetchSiteConfig() still runs and can override the URL or set null (hide) if the admin removed the video. */
 var __vidFootObs=null;
 async function mmFetchSiteConfig(){
   try{
@@ -6998,8 +6998,9 @@ async function adminAddProduct(e){
     return;
   }
   mmNormalizeBaked();
+  renderSiteVideo(); /* show the brand-video widget immediately (instant default above) — do not wait for the API fetches */
   await Promise.all([mmFetchLiveCatalog(), mmFetchCategories(), mmFetchReviewSummary(), mmFetchSiteConfig()]);
-  renderSiteVideo();
+  renderSiteVideo(); /* re-render with the live /api/site value (override URL, or hide if the admin removed the video) */
   renderCollections(); renderShopPills();
   // marquee
   const mqEl=document.getElementById('mq'); if(mqEl){ const words='Ethereal ✦ Sensory ✦ Signature ✦ '; mqEl.innerHTML=`<span>${words.repeat(3)}</span><span>${words.repeat(3)}</span>`; }
